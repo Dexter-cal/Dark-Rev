@@ -26,6 +26,20 @@ import argparse
 import subprocess
 from pathlib import Path
 from colorama import Fore, Style, init
+
+# ==================== AUTO-INSTALLER ====================
+def auto_install():
+    """Auto-install required packages"""
+    pkgs = {'colorama': 'colorama', 'requests': 'requests', 'cryptography': 'cryptography'}
+    for mod, pkg in pkgs.items():
+        try:
+            __import__(mod)
+        except ImportError:
+            print(f"📦 Installing {pkg}...")
+            subprocess.run([sys.executable, "-m", "pip", "install", pkg, "-q"], capture_output=True, check=False)
+
+auto_install()
+
 from modules.platform_info import PlatformInfo
 from modules.config import Config
 from modules.database import Database
@@ -38,22 +52,12 @@ from modules.os_scanner import OSScanner
 from modules.network_reconnaissance import NetworkReconnaissance
 from modules.fuzzing_engine import FuzzingEngine
 from modules.persistent_attack import PersistentAttack
-from modules.ai_config import AIConfig
 from modules.ai_remediation import AIRemediation
+from modules.bug_bounty_automation import BugBountyAutomation
+from modules.secure_vault import SecureVault
+from modules.ai_orchestrator import AIOrchestrator
+from modules.tool_factory import ToolFactory
 
-
-# ==================== AUTO-INSTALLER ====================
-def auto_install():
-    """Auto-install required packages"""
-    pkgs = {'colorama': 'colorama', 'requests': 'requests'}
-    for mod, pkg in pkgs.items():
-        try:
-            __import__(mod)
-        except ImportError:
-            print(f"📦 Installing {pkg}...")
-            subprocess.run([sys.executable, "-m", "pip", "install", pkg, "-q"], capture_output=True, check=False)
-
-auto_install()
 init(autoreset=True)
 
 try:
@@ -105,17 +109,28 @@ def main_menu():
     """Main interactive menu"""
     while True:
         print_banner()
-        print(f"{Fore.CYAN}1.{Style.RESET_ALL} Full Auto Scan (Current Directory)")
-        print(f"{Fore.CYAN}2.{Style.RESET_ALL} Single File Analysis")
-        print(f"{Fore.CYAN}3.{Style.RESET_ALL} Code Paste Scanner (with AI Remediation)")
-        print(f"{Fore.CYAN}4.{Style.RESET_ALL} Web Scanner")
-        print(f"{Fore.CYAN}5.{Style.RESET_ALL} OS Scanner")
-        print(f"{Fore.CYAN}6.{Style.RESET_ALL} Fuzzing Engine")
-        print(f"{Fore.CYAN}7.{Style.RESET_ALL} Network Reconnaissance")
-        print(f"{Fore.CYAN}8.{Style.RESET_ALL} Persistent Attack Mode")
-        print(f"{Fore.CYAN}9.{Style.RESET_ALL} View Statistics")
-        print(f"{Fore.CYAN}10.{Style.RESET_ALL} Configure AI")
-        print(f"{Fore.RED}0.{Style.RESET_ALL} Exit")
+        print(f"{Fore.YELLOW}═══ CORE ANALYSIS ═══{Style.RESET_ALL}")
+        print("1. Full Auto Scan")
+        print("2. Single File Analysis")
+        print("3. Code Paste Scanner")
+        print("4. Web Scanner")
+        print("5. OS Scanner")
+
+        print(f"\n{Fore.YELLOW}═══ ADVANCED TESTING ═══{Style.RESET_ALL}")
+        print("6. Fuzzing Engine")
+        print("7. Network Reconnaissance")
+        print("8. Persistent Attack Mode")
+
+        print(f"\n{Fore.YELLOW}═══ AI & AUTOMATION ═══{Style.RESET_ALL}")
+        print("9. Bug Bounty Automation")
+        print("10. AI-Powered Tool Factory")
+
+        print(f"\n{Fore.YELLOW}═══ MANAGEMENT ═══{Style.RESET_ALL}")
+        print("11. View Statistics")
+        print("12. Configure AI Keys")
+        print("13. Configure User Profile")
+
+        print(f"\n{Fore.RED}0. Exit{Style.RESET_ALL}")
 
         choice = input(f"\n{Fore.GREEN}👉 Select an option: {Style.RESET_ALL}").strip()
 
@@ -212,16 +227,35 @@ def main_menu():
                     persistent_attack.start()
             else:
                 print_error("Network target cannot be empty.")
-
         elif choice == '9':
+            target = input("Enter a target domain: ").strip()
+            scope_str = input("Enter a comma-separated list of in-scope subdomains or URLs: ").strip()
+            if target and scope_str:
+                scope = [s.strip() for s in scope_str.split(',')]
+                bounty_hunter = BugBountyAutomation(target, scope)
+                bounty_hunter.start()
+            else:
+                print_error("Target and scope cannot be empty.")
+        elif choice == '10':
+            vault = SecureVault()
+            ai_orchestrator = AIOrchestrator(vault)
+            db = Database()
+            factory = ToolFactory(ai_orchestrator, db)
+            purpose = input("Enter the purpose of the tool to generate: ").strip()
+            if purpose:
+                factory.create_tool(purpose)
+        elif choice == '11':
             db = Database()
             stats = db.get_statistics()
             print_section("📊 STATISTICS")
             for key, value in stats.items():
                 print(f"{key.replace('_', ' ').title()}: {value}")
-        elif choice == '10':
-            ai_config = AIConfig()
-            ai_config.configure_keys()
+        elif choice == '12':
+            vault = SecureVault()
+            vault.configure_ai_keys()
+        elif choice == '13':
+            vault = SecureVault()
+            vault.configure_payment()
         elif choice == '0':
             print_info("Exiting SecureForge. Stay safe!")
             break

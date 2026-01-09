@@ -1,20 +1,21 @@
 import requests
 import json
 import re
-from modules.ai_config import AIConfig
+from modules.secure_vault import SecureVault
 from modules.utils import print_error, print_info
+from modules.config import Config
 
 class AIRemediation:
     """Uses AI to explain and fix vulnerabilities."""
 
     def __init__(self):
-        self.ai_config = AIConfig()
+        self.vault = SecureVault()
 
     def get_remediation(self, code_snippet: str, vuln_type: str, language: str) -> dict:
         """
         Gets a detailed explanation and a fix for a vulnerability from an AI model.
         """
-        gemini_key = self.ai_config.get_api_key("gemini")
+        gemini_key = self.vault.get("ai_keys", "gemini")
         if not gemini_key:
             print_error("Gemini API key is not configured. Skipping AI remediation.")
             return None
