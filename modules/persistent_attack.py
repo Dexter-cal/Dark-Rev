@@ -1,7 +1,7 @@
 import time
 import threading
-from modules.utils import print_info, print_section, print_warning
-from modules.network_reconnaissance import NetworkReconnaissance
+from modules.utils.helpers import print_info, print_section, print_warning
+from modules.network_recon import NetworkReconnaissance
 from modules.fuzzing_engine import FuzzingEngine
 
 class PersistentAttack:

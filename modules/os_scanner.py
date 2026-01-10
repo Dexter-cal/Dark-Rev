@@ -2,8 +2,8 @@ import re
 import subprocess
 from pathlib import Path
 from modules.config import Config
-from modules.utils import print_info, print_section, print_success, print_warning
-from colorama import Fore, Style
+from modules.utils.helpers import print_info, print_section, print_success, print_warning
+from modules.utils.colors import Fore, Style
 
 class OSScanner:
     """Performs basic security checks on the host OS."""

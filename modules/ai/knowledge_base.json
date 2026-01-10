@@ -1,0 +1,84 @@
+{
+  "tools": [
+    {
+      "name": "file_analyzer",
+      "description": "Analyzes a single file for vulnerabilities.",
+      "parameters": [{"name": "file_path", "type": "string", "description": "The path to the file.", "required": true}],
+      "entry_point": "modules.file_analyzer.FileAnalyzer"
+    },
+    {
+      "name": "web_scanner",
+      "description": "Scans a web application for vulnerabilities.",
+      "parameters": [{"name": "url", "type": "string", "description": "The URL of the web application.", "required": true}],
+      "entry_point": "modules.web_scanner.WebScanner"
+    },
+    {
+      "name": "os_scanner",
+      "description": "Scans the host operating system for vulnerabilities.",
+      "parameters": [],
+      "entry_point": "modules.os_scanner.OSScanner"
+    },
+    {
+      "name": "network_recon",
+      "description": "Conducts network reconnaissance on a target.",
+      "parameters": [{"name": "target", "type": "string", "description": "The hostname or IP address.", "required": true}],
+      "entry_point": "modules.network_recon.NetworkReconnaissance"
+    },
+    {
+      "name": "fuzzing_engine",
+      "description": "Fuzzes a file to find vulnerabilities.",
+      "parameters": [{"name": "file_path", "type": "string", "description": "The path to the file to fuzz.", "required": true}],
+      "entry_point": "modules.fuzzing_engine.FuzzingEngine"
+    },
+    {
+      "name": "code_fixer",
+      "description": "Rewrites vulnerable code to be more secure.",
+      "parameters": [
+        {"name": "file_path", "type": "string", "description": "The path to the file.", "required": true},
+        {"name": "vulnerability_description", "type": "string", "description": "Description of the vulnerability.", "required": true},
+        {"name": "code_snippet", "type": "string", "description": "The vulnerable code snippet.", "required": true}
+      ],
+      "entry_point": "modules.code_fixer.CodeFixer"
+    },
+    {
+      "name": "web_search",
+      "description": "Performs web searches and scrapes website content.",
+      "sub_tools": [
+        {
+          "name": "search",
+          "description": "Performs a Google search and returns a list of URLs.",
+          "parameters": [
+            {"name": "query", "type": "string", "description": "The search query.", "required": true},
+            {"name": "num_results", "type": "integer", "description": "The number of results to return.", "required": false}
+          ],
+          "entry_point": "modules.web_search.WebSearch.search"
+        },
+        {
+          "name": "scrape_url",
+          "description": "Scrapes the text content of a given URL.",
+          "parameters": [
+            {"name": "url", "type": "string", "description": "The URL to scrape.", "required": true}
+          ],
+          "entry_point": "modules.web_search.WebSearch.scrape_url"
+        }
+      ]
+    },
+    {
+      "name": "acquire_tool_from_git",
+      "description": "Downloads a tool from a Git repository.",
+      "parameters": [
+        {"name": "git_url", "type": "string", "description": "The URL of the Git repository.", "required": true}
+      ],
+      "entry_point": "modules.kali_tool_manager.KaliToolManager.acquire_from_git"
+    },
+    {
+        "name": "run_acquired_tool",
+        "description": "Runs a command-line tool that was previously acquired.",
+        "parameters": [
+            {"name": "tool_name", "type": "string", "description": "The name of the tool's directory in acquired_tools.", "required": true},
+            {"name": "command", "type": "string", "description": "The command to execute, relative to the tool's directory.", "required": true}
+        ],
+        "entry_point": "modules.safe_command_executor.SafeCommandExecutor.execute"
+    }
+  ]
+}

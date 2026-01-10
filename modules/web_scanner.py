@@ -1,8 +1,8 @@
 import re
 import requests
 from modules.config import Config
-from modules.utils import print_error, print_info, print_section, print_success, print_warning
-from colorama import Fore, Style
+from modules.utils.helpers import print_error, print_info, print_section, print_success, print_warning
+from modules.utils.colors import Fore, Style
 
 class WebScanner:
     """Scan websites for common vulnerabilities"""

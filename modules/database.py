@@ -89,6 +89,17 @@ class Database:
             )
         ''')
 
+        # AI Knowledge Base table
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS ai_knowledge (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                category TEXT,
+                data TEXT,
+                success INTEGER,
+                timestamp TEXT
+            )
+        ''')
+
         self.conn.commit()
 
     def save_analysis(self, results: Dict) -> int:

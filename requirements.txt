@@ -1,0 +1,6 @@
+colorama
+requests
+customtkinter
+plyer
+beautifulsoup4
+docker

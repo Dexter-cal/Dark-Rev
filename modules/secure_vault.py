@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 from cryptography.fernet import Fernet
 from modules.config import Config
-from modules.utils import print_info, print_success, print_warning, print_section
+from modules.utils.helpers import print_info, print_success, print_warning, print_section
 
 class SecureVault:
     """Manages encrypted storage for sensitive user data."""
@@ -25,15 +25,16 @@ class SecureVault:
 
     def _load_vault(self) -> dict:
         """Loads and decrypts the vault data."""
-        if self.vault_path.exists():
-            encrypted_data = self.vault_path.read_bytes()
-            try:
-                decrypted_data = self.fernet.decrypt(encrypted_data)
-                return json.loads(decrypted_data.decode('utf-8'))
-            except Exception:
-                print_warning("Could not decrypt vault. It might be corrupt. A new vault will be created.")
-                return {}
-        return {"ai_keys": {}, "payment": {}}
+        if not self.vault_path.exists():
+            return {"ai_keys": {}, "payment": {}, "bug_bounty_platforms": {}}
+
+        encrypted_data = self.vault_path.read_bytes()
+        try:
+            decrypted_data = self.fernet.decrypt(encrypted_data)
+            return json.loads(decrypted_data.decode('utf-8'))
+        except Exception:
+            print_warning("Could not decrypt vault. A new vault will be created.")
+            return {"ai_keys": {}, "payment": {}, "bug_bounty_platforms": {}}
 
     def save_vault(self):
         """Encrypts and saves the vault data."""
@@ -43,9 +44,8 @@ class SecureVault:
 
     def get(self, category: str, key: str = None):
         """Gets a value from the vault."""
-        if key:
-            return self.data.get(category, {}).get(key)
-        return self.data.get(category, {})
+        category_data = self.data.get(category, {})
+        return category_data.get(key) if key else category_data
 
     def set(self, category: str, key: str, value: str):
         """Sets a value in the vault."""
@@ -59,19 +59,9 @@ class SecureVault:
         print_section("🤖 AI KEY CONFIGURATION")
         print_info("Enter your API keys below. Leave blank to skip.")
 
-        services = ["gemini", "openai"]
+        services = ["gemini", "openai", "claude", "cohere", "pentest_gpt"]
         for service in services:
-            current_key = self.get("ai_keys", service)
-            if current_key:
-                print_info(f"{service.capitalize()} key is already set.")
-                overwrite = input("Overwrite? (y/n): ").strip().lower()
-                if overwrite != 'y':
-                    continue
-
-            key = input(f"Enter {service.capitalize()} API Key: ").strip()
-            if key:
-                self.set("ai_keys", service, key)
-                print_success(f"{service.capitalize()} API key saved.")
+            self._prompt_and_set("ai_keys", service, f"{service.capitalize().replace('_', ' ')} API Key")
 
         print_info("AI configuration complete.")
 
@@ -80,23 +70,35 @@ class SecureVault:
         print_section("💳 PAYMENT CONFIGURATION")
         print_info("Enter your payment details for bug bounties. Leave blank to skip.")
 
-        fields = {
-            "username": "Bug Bounty Platform Username",
-            "paypal_email": "PayPal Email",
-            "btc_wallet": "Bitcoin Wallet Address"
-        }
-
-        for key, prompt in fields.items():
-            current_value = self.get("payment", key)
-            if current_value:
-                print_info(f"{prompt} is already set.")
-                overwrite = input("Overwrite? (y/n): ").strip().lower()
-                if overwrite != 'y':
-                    continue
-
-            value = input(f"Enter {prompt}: ").strip()
-            if value:
-                self.set("payment", key, value)
-                print_success(f"{prompt} saved.")
+        self._prompt_and_set("payment", "username", "Bug Bounty Platform Username")
+        self._prompt_and_set("payment", "paypal_email", "PayPal Email")
+        self._prompt_and_set("payment", "btc_wallet", "Bitcoin Wallet Address")
 
         print_info("Payment configuration complete.")
+
+    def configure_bug_bounty_platforms(self):
+        """Interactive prompt to configure bug bounty platform credentials."""
+        print_section("🐞 BUG BOUNTY PLATFORM CONFIGURATION")
+        print_info("Enter your credentials for bug bounty platforms. Leave blank to skip.")
+
+        platforms = ["hackerone", "bugcrowd", "intigriti"]
+        for platform in platforms:
+            print(f"\n--- {platform.capitalize()} ---")
+            self._prompt_and_set(f"bug_bounty_{platform}", "username", f"{platform.capitalize()} Username")
+            self._prompt_and_set(f"bug_bounty_{platform}", "api_key", f"{platform.capitalize()} API Key")
+
+        print_info("Bug bounty platform configuration complete.")
+
+    def _prompt_and_set(self, category: str, key: str, prompt: str):
+        """Helper to prompt user and set a value in the vault."""
+        current_value = self.get(category, key)
+        if current_value:
+            print_info(f"{prompt} is already set.")
+            overwrite = input("  Overwrite? (y/n): ").strip().lower()
+            if overwrite != 'y':
+                return
+
+        value = input(f"  Enter {prompt}: ").strip()
+        if value:
+            self.set(category, key, value)
+            print_success(f"{prompt} saved.")

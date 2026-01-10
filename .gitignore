@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.DS_Store
+vault.key
+vault.enc
+feedback.json
+ai_knowledge_base.json
+acquired_tools/
