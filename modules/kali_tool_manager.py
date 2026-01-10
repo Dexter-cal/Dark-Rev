@@ -9,6 +9,28 @@ class KaliToolManager:
     def __init__(self):
         self.tools_dir = Config.WORK_DIR / "acquired_tools"
         self.tools_dir.mkdir(exist_ok=True)
+        self.trusted_repositories = {
+            "subfinder": "https://github.com/projectdiscovery/subfinder.git",
+            "nmap": "https://github.com/nmap/nmap.git",
+            # Add other trusted tools here
+        }
+
+    def acquire_tool(self, tool_name: str) -> Path:
+        """
+        Acquires a tool from the trusted repository list.
+
+        Args:
+            tool_name (str): The name of the tool to acquire.
+
+        Returns:
+            Path: The path to the tool, or None if it failed.
+        """
+        if tool_name not in self.trusted_repositories:
+            print_error(f"Tool '{tool_name}' is not in the trusted repository list.")
+            return None
+
+        git_url = self.trusted_repositories[tool_name]
+        return self.acquire_from_git(git_url)
 
     def acquire_from_git(self, git_url: str) -> Path:
         """

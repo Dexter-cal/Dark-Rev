@@ -4,3 +4,4 @@ customtkinter
 plyer
 beautifulsoup4
 docker
+fpdf

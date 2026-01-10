@@ -45,10 +45,8 @@ class FuzzingEngine:
                 # Execute the target command with the fuzzed file
                 command_to_run = target_command.format(fuzzed_file=tmp_path)
 
-                # We use the unsafe executor here because sandboxing fuzzing is complex.
-                # The user is expected to understand the risk of running the target application.
-                # A better solution would be a more advanced sandboxing setup.
-                result = self.command_executor._execute_unsafely(command_to_run, working_dir=str(self.filepath.parent))
+                # The SafeCommandExecutor will handle sandboxing.
+                result = self.command_executor.execute(command_to_run, working_dir=str(self.filepath.parent))
 
                 # Simple crash detection: check for non-zero exit codes or specific error messages
                 if "Error:" in result:

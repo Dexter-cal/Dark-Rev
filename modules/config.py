@@ -1,5 +1,6 @@
 from pathlib import Path
 import os
+import json
 from colorama import Fore, Style
 from modules.platform_info import PlatformInfo
 
@@ -131,3 +132,11 @@ class Config:
 
     # AI
     GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent"
+
+    # Load user config
+    CONFIG_FILE = WORK_DIR / "config.json"
+    if CONFIG_FILE.exists():
+        with open(CONFIG_FILE, 'r') as f:
+            USER_CONFIG = json.load(f)
+    else:
+        USER_CONFIG = {}

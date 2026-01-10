@@ -1,0 +1,16 @@
+{
+  "reconnaissance_tools": [
+    "subfinder",
+    "nmap"
+  ],
+  "vulnerability_scanners": [
+    "web_scanner",
+    "os_scanner"
+  ],
+  "reporting": {
+    "formats": [
+      "pdf",
+      "html"
+    ]
+  }
+}
