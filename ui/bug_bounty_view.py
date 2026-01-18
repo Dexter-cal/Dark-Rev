@@ -1,9 +1,8 @@
 import customtkinter as ctk
 import threading
-import io
-import sys
 from modules.bug_bounty import BugBountyAutomation
 from modules.mastermind_ai import MastermindAI
+from modules.utils.logging_queue import logging_queue
 
 class BugBountyView(ctk.CTkFrame):
     def __init__(self, master, mastermind: MastermindAI):
@@ -35,30 +34,25 @@ class BugBountyView(ctk.CTkFrame):
 
         self.log_textbox.configure(state="normal")
         self.log_textbox.delete("1.0", "end")
-        self.log_textbox.insert("end", f"Starting bug bounty automation for: {target}\n\n")
         self.log_textbox.configure(state="disabled")
 
         # Run the automation in a separate thread to keep the UI responsive
         threading.Thread(target=self._run_automation, args=(target,), daemon=True).start()
+        self.after(100, self._process_log_queue)
 
     def _run_automation(self, target: str):
         """Worker thread to run the bug bounty automation."""
         automation = BugBountyAutomation(target, self.mastermind)
-
-        # Redirect stdout to capture the output of the automation
-        old_stdout = sys.stdout
-        sys.stdout = captured_output = io.StringIO()
-
-        self.after(0, self._update_progress, 0.1, "Starting automation...")
-
         automation.start()
 
-        # Restore stdout
-        sys.stdout = old_stdout
-
-        output = captured_output.getvalue()
-        self.after(0, self._add_log, output)
-        self.after(0, self._update_progress, 1.0, "Automation finished.")
+    def _process_log_queue(self):
+        """Processes the logging queue and updates the UI."""
+        while True:
+            message = logging_queue.get()
+            if message is None:
+                break
+            self._add_log(message)
+        self.after(100, self._process_log_queue)
 
     def _add_log(self, message: str):
         """Adds a message to the log textbox in a thread-safe way."""
@@ -66,8 +60,3 @@ class BugBountyView(ctk.CTkFrame):
         self.log_textbox.insert("end", message + "\n")
         self.log_textbox.configure(state="disabled")
         self.log_textbox.yview_moveto(1.0)
-
-    def _update_progress(self, value: float, text: str):
-        """Updates the progress bar and log."""
-        self.progress_bar.set(value)
-        self._add_log(text)
