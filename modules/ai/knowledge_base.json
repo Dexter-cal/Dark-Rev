@@ -79,6 +79,22 @@
             {"name": "command", "type": "string", "description": "The command to execute, relative to the tool's directory.", "required": true}
         ],
         "entry_point": "modules.safe_command_executor.SafeCommandExecutor.execute"
+    },
+    {
+        "name": "find_bug_bounties",
+        "description": "Finds bug bounty programs and creates a new project for them.",
+        "parameters": [
+            {"name": "platform", "type": "string", "description": "The bug bounty platform to search (e.g., HackerOne, Bugcrowd).", "required": true}
+        ],
+        "entry_point": "modules.bug_bounty.BugBountyAutomation.find_and_create_project"
+    },
+    {
+        "name": "create_tool",
+        "description": "Generates a new security tool using AI.",
+        "parameters": [
+            {"name": "tool_description", "type": "string", "description": "A description of the tool to be created.", "required": true}
+        ],
+        "entry_point": "modules.tool_forge.ToolForge.create_tool"
     }
   ]
 }

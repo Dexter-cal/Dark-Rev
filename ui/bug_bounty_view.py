@@ -19,6 +19,10 @@ class BugBountyView(ctk.CTkFrame):
         self.start_button = ctk.CTkButton(self, text="Start Automation", command=self.start_automation)
         self.start_button.pack(pady=10)
 
+        self.progress_bar = ctk.CTkProgressBar(self)
+        self.progress_bar.pack(pady=10, padx=20, fill="x")
+        self.progress_bar.set(0)
+
         self.log_textbox = ctk.CTkTextbox(self, state="disabled", height=400)
         self.log_textbox.pack(pady=20, padx=20, fill="both", expand=True)
 
@@ -45,7 +49,7 @@ class BugBountyView(ctk.CTkFrame):
         old_stdout = sys.stdout
         sys.stdout = captured_output = io.StringIO()
 
-        self.after(0, self._add_log, "Automation started. Please wait...")
+        self.after(0, self._update_progress, 0.1, "Starting automation...")
 
         automation.start()
 
@@ -54,7 +58,7 @@ class BugBountyView(ctk.CTkFrame):
 
         output = captured_output.getvalue()
         self.after(0, self._add_log, output)
-        self.after(0, self._add_log, "\nAutomation finished.")
+        self.after(0, self._update_progress, 1.0, "Automation finished.")
 
     def _add_log(self, message: str):
         """Adds a message to the log textbox in a thread-safe way."""
@@ -62,3 +66,8 @@ class BugBountyView(ctk.CTkFrame):
         self.log_textbox.insert("end", message + "\n")
         self.log_textbox.configure(state="disabled")
         self.log_textbox.yview_moveto(1.0)
+
+    def _update_progress(self, value: float, text: str):
+        """Updates the progress bar and log."""
+        self.progress_bar.set(value)
+        self._add_log(text)

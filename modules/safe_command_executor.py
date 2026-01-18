@@ -11,6 +11,7 @@ class SafeCommandExecutor:
         self.docker_available = shutil.which('docker') is not None
         if not self.docker_available:
             print_critical("Docker not found. The SafeCommandExecutor will not be able to run commands.")
+        self.docker_image_name = "secureforge-tools"
 
     def execute(self, command: str, working_dir: str = None) -> str:
         """
@@ -33,12 +34,10 @@ class SafeCommandExecutor:
             return "Error: A working directory is required for sandboxed execution."
 
         try:
-            # Use a minimal image like alpine.
-            # Mount the working directory to /scan_target in the container.
             docker_command = [
                 "docker", "run", "--rm",
                 "-v", f"{working_dir}:/scan_target",
-                "alpine:latest",
+                self.docker_image_name,
                 "sh", "-c", f"cd /scan_target && {command}"
             ]
 
